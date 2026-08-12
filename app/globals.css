@@ -1,0 +1,463 @@
+/* ============================================================
+   cerita.sekartu, crayon design system
+   Everything here avoids "futuristic" cues: no linear ramps,
+   no glass, no neon. Color arrives as overlapping soft radial
+   washes masked by fractal noise, so coverage looks waxy.
+   ============================================================ */
+
+:root {
+  /* pastel crayon box */
+  --paper:      #FFFBF2;
+  --paper-warm: #FFF4E3;
+  --peach:      #FFC2A0;
+  --peach-deep: #F79E7A;
+  --blush:      #FFB0C8;
+  --blush-deep: #F58AA9;
+  --butter:     #FFE08A;
+  --butter-deep:#FFC94D;
+  --mint:       #A6E7C6;
+  --mint-deep:  #6FD3A4;
+  --sky:        #9FD6F5;
+  --sky-deep:   #66B9E8;
+  --lilac:      #C9B6F2;
+  --lilac-deep: #A98FE6;
+
+  /* ink is a soft plum-brown, pure black is too harsh for kids' books */
+  --ink:        #4A3854;
+  /* darkened from #8B7A94, which only hit 3.8:1 on the cream paper, secondary
+     body copy needs 4.5:1 */
+  --ink-soft:   #6E5C79;
+  --ink-faint:  #BCAFC2;
+
+  --shadow-soft: 0 10px 0 -4px rgba(90, 71, 99, 0.10);
+  --radius-blob: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --radius-blob-2: 18px 225px 18px 255px / 255px 18px 225px 18px;
+
+  --nav-h: 74px;
+
+  /* coarse blotch mask used by .wax, one instance stretched, never tiled */
+  --wax-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.005' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='1.5' intercept='0.12'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='1200' height='1200' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* --- paper grain over the entire page -----------------------------------
+   A real sheet of drawing paper has tooth. This single overlay is what
+   makes flat pastel fills stop looking like flat pastel fills.          */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.30;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+
+/* ---------- type ---------- */
+h1, h2, h3, .display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.hand {
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+}
+p { line-height: 1.65; margin: 0; }
+
+/* ---------- crayon fills -------------------------------------------------
+   .wax paints overlapping radial washes and then chews the edges with a
+   noise mask, which is the whole trick. Change --w1..--w4 per section.  */
+.wax {
+  position: relative;
+  isolation: isolate;
+}
+/* One large NON-repeating mask. A tiled mask shows seams, and a vertically
+   biased turbulence (0.012 x 0.5) collapses into scan lines. Coarse, roughly
+   isotropic noise instead, so colour lands in irregular patches the way wax
+   sits on paper tooth.                                                    */
+.wax::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42% 46% at 8% 14%, var(--w1, var(--blush)) 0%, transparent 72%),
+    radial-gradient(46% 40% at 92% 8%, var(--w2, var(--butter)) 0%, transparent 74%),
+    radial-gradient(48% 46% at 88% 90%, var(--w3, var(--mint)) 0%, transparent 72%),
+    radial-gradient(40% 44% at 10% 94%, var(--w4, var(--sky)) 0%, transparent 74%);
+  /* second mask layer feathers the top and bottom edges, without it the
+     wash ends in a dead straight line, which no crayon has ever done */
+  -webkit-mask-image: var(--wax-mask), linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: var(--wax-mask), linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: 0.6;
+  filter: blur(12px);
+}
+
+/* ---------- hand-drawn containers ---------- */
+.card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-blob);
+  box-shadow: 6px 7px 0 rgba(90, 71, 99, 0.13);
+  padding: 28px 30px;
+}
+.card.alt { border-radius: var(--radius-blob-2); }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--butter);
+  border: 3px solid var(--ink);
+  border-radius: 40px 36px 42px 34px / 34px 42px 34px 42px;
+  padding: 13px 26px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 0.14s cubic-bezier(.34,1.7,.5,1), box-shadow 0.14s;
+}
+.btn:hover { transform: translateY(-3px) rotate(-1.2deg); box-shadow: 0 8px 0 var(--ink); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn.ghost { background: var(--paper); }
+.btn.mint  { background: var(--mint); }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 4vw, 44px);
+  background: rgba(255, 251, 242, 0.82);
+  backdrop-filter: blur(6px);
+  border-bottom: 3px solid var(--ink);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 21px; font-weight: 600; color: var(--ink); text-decoration: none;
+}
+.nav-links { display: flex; align-items: center; gap: 26px; }
+.nav-links a {
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px;
+  position: relative; padding-bottom: 3px;
+}
+.nav-links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 7px;
+  background: var(--blush); border-radius: 50%;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.22s ease;
+  filter: url(#crayonWobble);
+}
+.nav-links a:hover::after { transform: scaleX(1); }
+@media (max-width: 780px) { .nav-links a:not(.btn) { display: none; } }
+
+/* ---------- hero ----------
+   The diorama IS the hero, so the canvas is absolutely positioned across the
+   whole section and the copy floats over it. Letting the canvas share flex
+   space with the copy collapsed it to ~150px.                            */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  --w1: var(--blush); --w2: var(--butter); --w3: var(--mint); --w4: var(--lilac);
+}
+/* soft paper glow behind the room so it separates from the wash */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 64%;
+  width: min(1180px, 94vw); height: min(760px, 66vh);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 251, 242, 0.92) 0%, rgba(255, 251, 242, 0) 74%);
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-copy {
+  position: relative;
+  text-align: center;
+  padding: calc(var(--nav-h) + clamp(14px, 3vh, 34px)) 20px 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-copy > * { pointer-events: auto; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-hand), cursive; font-size: 22px; font-weight: 700;
+  color: var(--ink); background: var(--paper);
+  border: 3px solid var(--ink); border-radius: 30px 24px 28px 26px / 24px 28px 24px 30px;
+  padding: 5px 18px 7px; transform: rotate(-1.6deg);
+  box-shadow: 0 4px 0 rgba(90,71,99,0.16);
+}
+.hero h1 {
+  font-size: clamp(30px, 4.4vw, 56px);
+  margin: 14px auto 0;
+  /* Indonesian runs longer than English, 24ch keeps the headline to two
+     lines, which is what the diorama below needs to stay above the fold. */
+  max-width: 24ch;
+}
+.hero h1 .mark { position: relative; white-space: nowrap; }
+.hero h1 .mark svg {
+  position: absolute; left: -3%; right: -3%; bottom: -0.14em;
+  height: 0.36em; overflow: visible;
+}
+.hero-sub {
+  max-width: 64ch; margin: 13px auto 0;
+  font-size: clamp(14px, 1.25vw, 16px); color: var(--ink-soft); font-weight: 600; line-height: 1.55;
+}
+.hero-cta { display: flex; gap: 12px; justify-content: center; margin-top: 17px; flex-wrap: wrap; }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.stage canvas { display: block; touch-action: pan-y; }
+
+.stage-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%) rotate(-1deg);
+  font-family: var(--font-hand), cursive; font-size: 20px; color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  z-index: 4; pointer-events: none; width: max-content; max-width: 90vw;
+  animation: nudge 2.6s ease-in-out infinite;
+}
+@keyframes nudge { 0%,100% { transform: translateX(-50%) rotate(-1deg) translateY(0); } 50% { transform: translateX(-50%) rotate(-1deg) translateY(5px); } }
+
+/* ---------- 3D hover tags (rendered through drei <Html>) ---------- */
+.tag {
+  position: relative;
+  transform: translateY(10px) scale(0.88) rotate(-1.5deg);
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(.34,1.56,.5,1), opacity 0.2s ease;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 26px 20px 24px 22px / 20px 24px 20px 26px;
+  padding: 8px 16px 10px;
+  box-shadow: 0 5px 0 rgba(90,71,99,0.2);
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+}
+.tag.on { opacity: 1; transform: translateY(0) scale(1) rotate(-1.5deg); }
+.tag-title {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.1;
+}
+.tag-sub {
+  display: block;
+  font-family: var(--font-hand), cursive;
+  font-size: 15px; color: var(--ink-soft); margin-top: 1px;
+}
+.tag::after {
+  content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--paper); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+}
+
+/* ---------- generic sections ---------- */
+.section { padding: clamp(64px, 8vh, 104px) clamp(18px, 5vw, 60px); position: relative; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.section h2 { font-size: clamp(30px, 4.4vw, 52px); }
+.section-lead { color: var(--ink-soft); font-weight: 600; margin-top: 14px; max-width: 56ch; }
+
+.steps { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); margin-top: 52px; }
+.step { position: relative; }
+.step:nth-child(2) { transform: translateY(18px) rotate(0.8deg); }
+.step:nth-child(3) { transform: rotate(-0.7deg); }
+.step-num {
+  width: 58px; height: 58px; display: grid; place-items: center;
+  font-family: var(--font-hand), cursive; font-size: 30px; font-weight: 700;
+  border: 3px solid var(--ink); border-radius: 60% 40% 55% 45% / 45% 55% 42% 58%;
+  margin-bottom: 16px;
+}
+.step h3 { font-size: 23px; margin-bottom: 8px; }
+.step p { color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+
+.products {
+  display: grid; gap: 26px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  margin-top: 48px;
+}
+.product { transition: transform 0.2s cubic-bezier(.34,1.6,.5,1); }
+.product:nth-child(even) { border-radius: var(--radius-blob-2); }
+.product:hover { transform: translateY(-7px) rotate(-1deg); }
+.product-icon {
+  width: 66px; height: 66px; display: grid; place-items: center;
+  font-size: 32px; margin-bottom: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 58% 42% 52% 48% / 46% 54% 44% 56%;
+}
+.product h3 { font-size: 21px; }
+.product-meta {
+  font-family: var(--font-hand), cursive;
+  font-size: 17px; color: var(--ink-soft); margin: 3px 0 10px;
+}
+.product p { font-size: 15px; color: var(--ink-soft); font-weight: 600; }
+
+.quote { max-width: 760px; margin: 0 auto; text-align: center; }
+.quote blockquote {
+  font-family: var(--font-display), sans-serif; font-size: clamp(21px, 3vw, 32px);
+  line-height: 1.35; margin: 0;
+}
+.quote figcaption { margin-top: 22px; font-family: var(--font-hand), cursive; font-size: 20px; color: var(--ink-soft); }
+
+.cta-card { text-align: center; padding: clamp(38px, 6vw, 70px); }
+.footer {
+  border-top: 3px solid var(--ink); padding: 34px clamp(18px,5vw,60px);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-size: 14px; font-weight: 600; color: var(--ink-soft);
+}
+
+/* ---------- wizard ---------- */
+.wiz-steps {
+  display: flex; gap: 26px; justify-content: center; flex-wrap: wrap;
+  list-style: none; padding: 0; margin: 0 0 34px;
+  font-family: var(--font-display), sans-serif; font-weight: 600; color: var(--ink-faint);
+}
+.wiz-steps li { display: flex; align-items: center; gap: 9px; }
+.wiz-steps li.on, .wiz-steps li.done { color: var(--ink); }
+.wiz-dot {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 3px solid currentColor; border-radius: 60% 40% 55% 45% / 45% 55% 42% 58%;
+  font-size: 15px;
+}
+.wiz-steps li.on .wiz-dot { background: var(--butter); }
+.wiz-steps li.done .wiz-dot { background: var(--mint); }
+
+.wiz-grid { display: grid; gap: 32px; grid-template-columns: minmax(240px, 320px) 1fr; align-items: start; }
+@media (max-width: 820px) { .wiz-grid { grid-template-columns: 1fr; } }
+
+/* the live preview follows you down the option list */
+.wiz-stage {
+  position: sticky; top: calc(var(--nav-h) + 16px);
+  display: grid; place-items: center; padding: 22px;
+  background: var(--paper-warm);
+}
+.wiz-name { font-size: 26px; margin-top: 6px; color: var(--ink); }
+
+.wiz-field { margin-bottom: 22px; }
+.wiz-label {
+  display: block; margin-bottom: 9px;
+  font-family: var(--font-display), sans-serif; font-weight: 600; font-size: 16px;
+}
+.wiz-hint { font-size: 13.5px; color: var(--ink-soft); font-weight: 600; margin-top: 8px; }
+.wiz-input {
+  width: 100%; max-width: 380px;
+  font-family: var(--font-body), sans-serif; font-size: 17px; font-weight: 700; color: var(--ink);
+  background: var(--paper); border: 3px solid var(--ink);
+  border-radius: 26px 20px 24px 22px / 20px 24px 20px 26px;
+  padding: 11px 17px;
+}
+.wiz-input:focus { outline: 3px solid var(--butter-deep); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-family: var(--font-body), sans-serif; font-size: 14.5px; font-weight: 700; color: var(--ink);
+  background: var(--paper); border: 3px solid var(--ink);
+  border-radius: 22px 17px 20px 18px / 17px 20px 17px 22px;
+  padding: 7px 15px; cursor: pointer;
+  transition: transform 0.14s cubic-bezier(.34,1.7,.5,1), background 0.14s;
+}
+.chip:hover { transform: translateY(-2px) rotate(-1deg); }
+.chip.on { background: var(--butter); box-shadow: 0 4px 0 var(--ink); }
+
+.swatch {
+  width: 42px; height: 42px; cursor: pointer;
+  border: 3px solid var(--ink);
+  border-radius: 58% 42% 52% 48% / 46% 54% 44% 56%;
+  transition: transform 0.14s cubic-bezier(.34,1.7,.5,1);
+}
+.swatch:hover { transform: translateY(-3px) scale(1.06); }
+.swatch.on { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+
+.wiz-back { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.wiz-go { margin-top: 34px; text-align: center; }
+.wiz-error {
+  margin-top: 22px; padding: 14px 18px; text-align: center; font-weight: 700;
+  color: var(--ink); background: var(--blush);
+  border: 3px solid var(--ink); border-radius: var(--radius-blob-2);
+}
+.story { cursor: pointer; }
+.story.picked { background: var(--butter); box-shadow: 6px 7px 0 var(--ink); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ---------- book reader ---------- */
+.book-cover { padding-top: calc(var(--nav-h) + 52px); }
+.book-cover-in { display: grid; gap: 34px; grid-template-columns: 260px 1fr; align-items: center; }
+@media (max-width: 780px) { .book-cover-in { grid-template-columns: 1fr; text-align: center; } }
+.book-cover-art { display: grid; place-items: center; background: var(--paper-warm); padding: 20px; }
+.book-dedication { font-size: 22px; color: var(--ink-soft); margin: 14px 0 10px; }
+
+.pages { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.page { position: relative; padding: 30px 30px 26px; }
+.page:nth-child(even) { border-radius: var(--radius-blob-2); }
+.page-no {
+  position: absolute; top: 12px; right: 20px;
+  font-size: 22px; color: var(--ink); opacity: 0.45;
+}
+.page-text { font-size: 18px; font-weight: 700; line-height: 1.7; }
+.page-scene {
+  margin-top: 14px; padding-top: 12px; font-size: 13.5px; font-weight: 600;
+  color: var(--ink-soft); border-top: 2px dashed rgba(74, 56, 84, 0.3);
+}
+.page-end { background: var(--paper) !important; text-align: center; }
+
+/* ---------- doodles ---------- */
+.doodle { position: absolute; pointer-events: none; z-index: 1; }
+.float { animation: float 7s ease-in-out infinite; }
+.float.d2 { animation-duration: 9s; animation-delay: -3s; }
+.float.d3 { animation-duration: 11s; animation-delay: -6s; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-16px) rotate(4deg); }
+}
+
+/* ---------- narrow screens ----------
+   The hero copy and the diorama compete for the same vertical space here, so
+   the copy gets tighter and the floating doodles step out entirely, at this
+   width they land on top of the headline instead of framing it. */
+@media (max-width: 720px) {
+  .hero .doodle { display: none; }
+  .eyebrow { font-size: 17px; padding: 4px 14px 6px; }
+  .hero h1 { margin-top: 10px; }
+  .hero-sub { margin-top: 10px; font-size: 14px; }
+  .hero-cta { margin-top: 14px; gap: 9px; flex-wrap: nowrap; }
+  .hero-cta .btn { font-size: 14px; padding: 10px 15px; }
+  .stage-hint { font-size: 15px; max-width: 84vw; text-align: center; }
+  .card { padding: 22px 22px; }
+  .step:nth-child(2), .step:nth-child(3) { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .stage-hint { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
