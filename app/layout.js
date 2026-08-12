@@ -18,10 +18,35 @@ const hand = Gaegu({
   variable: '--font-hand',
 });
 
+const title = 'cerita.sekartu | buku cerita dengan si kecil sebagai tokoh utama';
+const description =
+  'Buku cerita custom, buku cerita pilihan, flash card, language card, story card, dan puzzle card untuk si kecil. Cukup tulis namanya, tidak perlu foto. Bisa di preview dulu sebelum cetak.';
+
+/**
+ * Open Graph needs absolute URLs, so the card in app/opengraph-image.js only
+ * gets emitted once Next knows the origin. Set NEXT_PUBLIC_SITE_URL in
+ * production: without it the tags point at localhost and every share is blank.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  'http://localhost:3000';
+
 export const metadata = {
-  title: 'cerita.sekartu | buku cerita dengan si kecil sebagai tokoh utama',
-  description:
-    'Buku cerita custom, buku cerita pilihan, flash card, language card, story card, dan puzzle card untuk si kecil. Cukup tulis namanya, tidak perlu foto. Bisa di preview dulu sebelum cetak.',
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: '/',
+    siteName: 'cerita.sekartu',
+    locale: 'id_ID',
+    type: 'website',
+  },
+  // twitter:image is filled in from app/opengraph-image.js automatically, so
+  // only the card type has to be declared
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export const viewport = { themeColor: '#FFFBF2' };

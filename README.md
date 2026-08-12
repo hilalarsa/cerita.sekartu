@@ -74,6 +74,39 @@ MongoDB collection `books`, indexed on `slug` (unique), `cacheKey`, and
 modules on every dev edit and a fresh `MongoClient` per reload leaks
 connections.
 
+### Share cards
+
+`app/opengraph-image.js` and `app/buku/[slug]/opengraph-image.js` draw the
+1200x630 previews. The book card is the one that matters: a parent shares the
+book with family, not the landing page, so it leads with that child's own paper
+doll and the book's title. The landing card is static and pre-rendered at build;
+the book card is per-slug and rendered on demand.
+
+Set `NEXT_PUBLIC_SITE_URL` in production. Open Graph needs absolute URLs, and
+without it `metadataBase` falls back to localhost and every share previews
+blank. Vercel infers it, so it can be left unset there.
+
+**next/og is not a browser.** It is satori (JSX to SVG) then resvg (SVG to PNG),
+and the split decides how `lib/og.js` is built. Four things cost real time to
+find:
+
+- **Satori drops any `<svg>` containing a function component**, silently and
+  entirely, including sibling nodes that would otherwise be fine. `Avatar` is
+  built that way (`<Body>`, `<Hair>`, `<Accessory>`), so every drawing is
+  serialised with `renderToStaticMarkup` and passed to resvg as a data URI
+  instead. That import has to be dynamic; a static one trips Next's App Router
+  guard.
+- **resvg does honour SVG filters**, so `#crayonWobble` survives that trip and
+  the cards keep the real hand-drawn texture rather than a flat imitation.
+- **No `var()`, no `mask-image`, no `inset` shorthand** in satori. Colours are
+  literals that must track `globals.css`, `.wax` becomes plain overlapping
+  radial washes, and an absolute box needs explicit width and height or it
+  paints nothing.
+- **Google Fonts must be coerced to woff.** Modern user agents get woff2, which
+  satori cannot parse, so `fetchFont` sends an ancient UA string. Families with
+  several subsets need the `/* latin */` block specifically; Gaegu ships Korean
+  first, and that file has no Latin glyphs at all.
+
 ## The four hotspots
 
 | Object          | Goes to        | On hover                                                       |
@@ -91,6 +124,10 @@ is already alive before anyone touches it, and the hovers read as a *response*.
 
 ```
 app/globals.css            crayon design system (palette, wax washes, cards)
+app/opengraph-image.js     landing share card, static
+app/buku/[slug]/
+  opengraph-image.js       per-book share card, uses that child's paper doll
+lib/og.js                  share-card toolkit (fonts, doodles, satori limits)
 components/CrayonDefs.js   SVG filters + doodles
 components/Stage.js        client wrapper, dynamic-imports the canvas
 components/Sections.js     the 2D content below the fold

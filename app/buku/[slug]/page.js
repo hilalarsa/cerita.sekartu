@@ -18,9 +18,31 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const book = await getBook(slug);
   if (!book) return { title: 'Buku tidak ditemukan | cerita.sekartu' };
+
+  const name = book.child?.name?.trim();
+  // what a relative reads in the WhatsApp preview before tapping through
+  const description =
+    book.dedication || `Buku cerita untuk ${name || 'si kecil'}, dibuat di cerita.sekartu.`;
+
+  // the model usually works the name into the title already, so only add it
+  // when it is actually missing
+  const named =
+    name && !book.title.toLowerCase().includes(name.toLowerCase())
+      ? `${book.title}, buku untuk ${name}`
+      : book.title;
+
   return {
     title: `${book.title} | cerita.sekartu`,
-    description: book.dedication,
+    description,
+    openGraph: {
+      title: named,
+      description,
+      url: `/buku/${slug}`,
+      siteName: 'cerita.sekartu',
+      locale: 'id_ID',
+      type: 'article',
+    },
+    twitter: { card: 'summary_large_image', title: book.title, description },
   };
 }
 
